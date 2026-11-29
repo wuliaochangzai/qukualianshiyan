@@ -15,6 +15,7 @@ class PeerToPeer {
         this.peers = []; // 存储已连接的节点
         this.blockchain = blcokchain; // 引用区块链实例
         this.serverPort = null; // 存储本节点的监听端口
+        this.apiPort = null; // 存储本节点的 HTTP API 端口
     }
     // 启动服务器监听指定端口
     startServer(port) {
@@ -23,6 +24,19 @@ class PeerToPeer {
             this.initConnection(socket); // 初始化新连接
         }).listen(port); // 监听指定端口
         console.log(`Server started on port ${port}`);
+        this.broadcastHandshake(); // 如果已有连接，告知对方本节点的监听端口
+    }
+    // 设置 HTTP API 端口，并通知已连接的节点
+    setApiPort(port) {
+        this.apiPort = Number(port);
+        this.broadcastHandshake();
+    }
+    // 向所有已连接节点广播握手消息
+    broadcastHandshake() {
+        if (!this.serverPort) {
+            return;
+        }
+        this.broadcast(Messages.sendHandshake(this.serverPort, this.apiPort));
     }
     // 发现对等节点功能（当前版本未实现）
     discoverPeers() {
@@ -80,6 +94,7 @@ class PeerToPeer {
             connection.peerInfo = {
                 host: connection.targetHost || connection.remoteAddress,
                 port: connection.targetPort || connection.remotePort,
+                apiPort: null,
                 connectedAt: new Date()
             };
             
@@ -89,7 +104,7 @@ class PeerToPeer {
             
             // 如果本节点已经启动了服务器，发送握手消息告知对方自己的监听端口
             if (this.serverPort) {
-                this.write(connection, Messages.sendHandshake(this.serverPort));
+                this.write(connection, Messages.sendHandshake(this.serverPort, this.apiPort));
             }
             
             this.write(connection, Messages.getLatestBlock()); // 发送最新区块的消息
@@ -146,10 +161,15 @@ class PeerToPeer {
     handleMessage(peer, message) {
         switch (message.type) {
             case HANDSHAKE:
-                // 收到握手消息，更新对等节点的真实监听端口
-                if (message.data && message.data.port) {
-                    peer.peerInfo.port = message.data.port;
-                    console.log(`Received handshake from peer, updated port to ${message.data.port}`);
+                // 收到握手消息，更新对等节点的真实监听端口和 API 端口
+                if (message.data && peer.peerInfo) {
+                    if (message.data.port) {
+                        peer.peerInfo.port = Number(message.data.port);
+                    }
+                    if (message.data.apiPort) {
+                        peer.peerInfo.apiPort = Number(message.data.apiPort);
+                    }
+                    console.log(`Received handshake from peer, P2P port ${peer.peerInfo.port}, API port ${peer.peerInfo.apiPort}`);
                 }
                 break;
             case REQUEST_LATEST_BLOCK:

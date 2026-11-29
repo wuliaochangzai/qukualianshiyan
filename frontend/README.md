@@ -1,5 +1,78 @@
-# Vue 3 + Vite
+# 黑曜 / 链上观测台
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+![页面预览](./preview.png)
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+> 一键启动：在项目根目录执行 `npm run start`，会同时启动双节点和本前端。
+
+区块链课程项目的 Vue 3 前端，采用纸白、墨黑与安全黄构成的工业观测台风格。页面以英文大标题为主，中文作为侧边装饰与技术副标题；展示当前节点返回的区块链账本、P2P 连接状态和可用节点列表，支持节点切换、手动添加节点与 2 秒自动刷新。
+
+## 界面结构
+
+- **固定导航脊 / 移动端章节菜单**：顶部、节点矩阵、同步控制、区块账本、添加节点；桌面端悬停/聚焦时展开；
+- **Hero**：`LEDGER / OBSERVATORY` 英文主标题、“链上观测台”中文侧注、动态节点星图与状态摘要；
+- **状态横幅**：当前区块高度、在线节点数、最新区块和 P2P 对等节点数；
+- **节点矩阵**：可用节点、当前节点、区块高度与 P2P 端口；
+- **同步控制**：手动同步区块链、自动刷新开关与最后同步时间；
+- **链路遥测**：API 地址、P2P 对等节点数和链路状态；
+- **区块账本**：横向区块索引 + 纵向账本时间线，展示哈希、前序哈希、数据与随机数。
+
+## 动效与可读性
+
+- **LIVE FIELD**：Canvas 绘制动态星图/流场，粒子缓慢漂移、连线；节点切换和新区块会触发一次颜色脉冲，粒子不会跟随鼠标。
+- 背景为黄、青、橙多层静态渐变，Canvas 负责主要动态；顶部警示条只做位移，不触发整页重绘。
+- 页面进入时播放官网式启动序列；英文大标题配中文侧注，章节和账本卡片滚动揭示；标题的描边词悬停会变为实心黄色。
+- 节点卡与区块卡保留轻微 3D 倾斜，同步按钮保留磁吸效果；点击导航、按钮有明显位移反馈。
+- 顶部统计数字会滚动计数，新区块到达时账本有一次短脉冲。
+- 系统开启 `prefers-reduced-motion` 时，Canvas、倾斜、磁吸、滚动动画与自动计数都会关闭，内容保持可读。
+
+## 启动后端
+
+在 `blockchaindemo` 目录打开两个终端，分别启动两个节点：
+
+终端 A：
+
+```bash
+npm start
+open 2727
+api 3001
+```
+
+终端 B：
+
+```bash
+npm start
+open 2728
+api 3002
+connect localhost 2727
+```
+
+在任意节点的 CLI 中挖矿：
+
+```text
+mine "hello blockchain"
+```
+
+节点会通过 P2P 广播新区块，并互相完成区块链同步。
+
+## 启动前端
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+打开终端输出的地址（默认 `http://127.0.0.1:5173/`）。页面默认请求 `http://localhost:3001`，也可以：
+
+- 用 `?api=http://localhost:3002` 指定当前节点；
+- 用 `?nodes=http://localhost:3002,http://localhost:3003` 预置额外节点；
+- 点击节点卡片切换当前节点；
+- 点击节点面板右侧的 `+` 手动添加 API 地址（不是 P2P 端口）。
+
+## 构建
+
+```bash
+npm run build
+```
+
+构建产物在 `dist/`。

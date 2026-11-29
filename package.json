@@ -1,0 +1,12 @@
+{
+  "name": "qukualianshiyan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "区块链课程实验：P2P 多节点 + Vue 3 区块浏览器",
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "start:no-open": "node scripts/start-all.js --no-open",
+    "dev": "node scripts/start-all.js",
+    "build": "npm --prefix frontend run build"
+  }
+}

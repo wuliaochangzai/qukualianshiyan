@@ -38,11 +38,11 @@ class Messages {
     };
   }
 
-  // 发送握手消息，包含本节点的监听端口
-  static sendHandshake(port) {
+  // 发送握手消息，包含本节点的 P2P 监听端口和 HTTP API 端口
+  static sendHandshake(port, apiPort = null) {
     return {
       type: HANDSHAKE,
-      data: { port },
+      data: { port, apiPort },
     };
   }
 }
