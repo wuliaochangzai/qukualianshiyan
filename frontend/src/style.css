@@ -1,43 +1,41 @@
 :root {
   color-scheme: light;
 
-  /* Endfield-inspired industrial palette: paper, ink, hazard yellow, thin blue. */
-  --bg: #e9e7dc;
-  --bg-raised: #efede3;
-  --panel: #f7f4ea;
-  --panel-soft: #ece9dd;
-  --line: #c7c4b7;
-  --line-bright: #161616;
-  --text: #161616;
-  --text-dim: #34342e;
-  --muted: #66675f;
-  --muted-deep: #74746b;
-  --accent: #f2ef00;
-  --accent-rgb: 242, 239, 0;
-  --accent-deep: #e4e100;
-  --accent-soft: rgba(242, 239, 0, 0.2);
-  --amber: #b4511e;
-  --cyan: #2b7d76;
-  --blue: #1f4dff;
-  --danger: #c03922;
-  --ease-reveal: cubic-bezier(0.62, 0, 0.12, 1);
+  /* Apple Store-inspired palette: paper white, graphite ink, signal blue. */
+  --bg: #ffffff;
+  --bg-soft: #fbfbfd;
+  --bg-gray: #f5f5f7;
+  --bg-gray-deep: #e8e8ed;
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --ink-3: #6e6e73;
+  --ink-4: #86868b;
+  --line: #d2d2d7;
+  --line-soft: #e8e8ed;
+  --blue: #0066cc;
+  --blue-strong: #0071e3;
+  --blue-hover: #0077ed;
+  --green: #00a650;
+  --orange: #bf4800;
+  --red: #d70015;
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --pill: 980px;
+  --content: 1120px;
+  --narrow: 980px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
-  --font-sans:
-    "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC",
-    "Hiragino Sans GB", Roboto, Helvetica, Arial, sans-serif;
-  --font-display:
-    "Bahnschrift", "DIN Alternate", "Arial Narrow", "Segoe UI",
-    "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-mono:
-    "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas,
-    "Liberation Mono", Menlo, "Noto Sans SC", monospace;
-  --font-cn-text:
-    "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC",
-    "Hiragino Sans GB", sans-serif;
-  --font-cn-display: var(--font-cn-text);
+  --font:
+    -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Display",
+    "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mono:
+    "SF Mono", ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas,
+    "Liberation Mono", Menlo, monospace;
 
-  font-family: var(--font-sans);
-  color: var(--text);
+  font-family: var(--font);
+  color: var(--ink);
   background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -45,7 +43,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -53,19 +53,8 @@ html {
   min-width: 320px;
   min-height: 100%;
   background: var(--bg);
-  scrollbar-color: #0b0b0b var(--bg);
-}
-
-html::-webkit-scrollbar-thumb {
-  background: #0b0b0b;
-}
-
-html::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-html.is-booting {
-  overflow-y: scroll;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -73,145 +62,114 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  color: var(--text);
-  background-color: var(--bg);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47059;
+  letter-spacing: -0.022em;
 }
 
 #app {
-  position: relative;
-  z-index: 1;
   min-height: 100vh;
 }
 
-.system-banner.is-reveal-ready,
-.rail-section.is-reveal-ready,
-.site-footer.is-reveal-ready {
-  opacity: 0;
-  transform: translateY(24px);
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-.system-banner.is-revealed,
-.rail-section.is-revealed,
-.site-footer.is-revealed {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.65s var(--ease-reveal),
-    transform 0.65s var(--ease-reveal);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .system-banner.is-reveal-ready,
-  .rail-section.is-reveal-ready,
-  .site-footer.is-reveal-ready {
-    opacity: 1;
-    transform: none;
-  }
+p {
+  text-wrap: pretty;
 }
 
 button,
 input,
-textarea,
-select {
+select,
+textarea {
   font: inherit;
-}
-
-button {
-  -webkit-tap-highlight-color: transparent;
-}
-
-a {
   color: inherit;
 }
 
+button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
 code {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 ::selection {
-  color: var(--line-bright);
-  background: var(--accent);
+  color: var(--ink);
+  background: #b3d7ff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--line-bright);
+  outline: 2px solid var(--blue-strong);
   outline-offset: 3px;
 }
 
-@keyframes signal-flashing {
-  0% {
-    opacity: 0;
-  }
-
-  10% {
-    opacity: 0.5;
-  }
-
-  11% {
-    opacity: 0;
-  }
-
-  20% {
-    opacity: 0.5;
-  }
-
-  21% {
-    opacity: 0;
-  }
-
-  40% {
-    opacity: 0.5;
-  }
-
-  41% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 1;
-  }
+html.menu-open,
+html.menu-open body {
+  overflow: hidden;
 }
 
-@keyframes signal-rail-fade {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+.container {
+  width: min(var(--content), calc(100% - 48px));
+  margin-inline: auto;
 }
 
-.app.is-signal-ready .hero-title {
-  animation: signal-flashing 1s ease-out both;
+.narrow {
+  width: min(var(--narrow), calc(100% - 48px));
+  margin-inline: auto;
 }
 
-.app.is-signal-ready .hero-cta {
-  animation: signal-flashing 1s ease-out 0.16s both;
-}
-
-.app.is-signal-ready .site-rail {
-  animation: signal-rail-fade 0.55s ease-out both;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app.is-signal-ready .hero-title,
-  .app.is-signal-ready .hero-cta,
-  .app.is-signal-ready .site-rail {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
+  html {
+    scroll-behavior: auto;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.001ms !important;
   }
 }

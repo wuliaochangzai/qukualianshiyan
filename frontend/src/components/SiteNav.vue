@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { nextTick, onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps({
   sections: {
@@ -20,12 +20,9 @@ const props = defineProps({
   },
 })
 
-const buildChars = computed(() => '构建 01'.split(''))
-
 const emit = defineEmits(['navigate'])
 const menuOpen = ref(false)
 const menuRef = ref(null)
-const menuButtonRef = ref(null)
 
 function go(id) {
   emit('navigate', id)
@@ -44,7 +41,6 @@ function closeMenu() {
   if (menuRef.value?.open) {
     menuRef.value.close()
   }
-  menuButtonRef.value?.focus()
 }
 
 function onDialogClose() {
@@ -57,680 +53,570 @@ function choose(id) {
   closeMenu()
 }
 
+function chooseStore(id) {
+  if (props.activeSection === id) {
+    return
+  }
+  go(id)
+}
+
 onBeforeUnmount(() => {
   document.documentElement.classList.remove('menu-open')
 })
 </script>
 
 <template>
-  <aside class="site-rail" aria-label="章节导航">
-    <button class="rail-logo" type="button" aria-label="回到顶部" @click="go('overview')">
-      <span class="logo-square" aria-hidden="true"></span>
-    </button>
+  <header class="site-header">
+    <nav class="global-nav" aria-label="全局导航">
+      <div class="global-inner">
+        <button
+          class="global-logo"
+          type="button"
+          aria-label="黑曜，回到总览"
+          @click="go('overview')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="6.5"
+              y="4"
+              width="11"
+              height="16"
+              rx="3"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M9.5 9h5M9.5 12h5M9.5 15h3"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
 
-    <nav class="rail-nav">
-      <button
-        v-for="section in sections"
-        :key="section.id"
-        type="button"
-        class="rail-item"
-        :class="{ 'is-active': activeSection === section.id }"
-        :aria-current="activeSection === section.id ? 'true' : undefined"
-        :aria-label="`${section.label} / ${section.en}`"
-        @click="go(section.id)"
-      >
-        <span class="rail-index">{{ section.index }}</span>
-        <span class="rail-icon" aria-hidden="true">
-          <svg v-if="section.id === 'overview'" viewBox="0 0 24 24">
-            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-          </svg>
-          <svg v-else-if="section.id === 'nodes'" viewBox="0 0 24 24">
-            <circle cx="6" cy="7" r="2.5" />
-            <circle cx="18" cy="7" r="2.5" />
-            <circle cx="12" cy="17" r="2.5" />
-            <path d="M8.5 7h7M7.4 9.2l3.2 5.6M16.6 9.2l-3.2 5.6" />
-          </svg>
-          <svg v-else-if="section.id === 'sync'" viewBox="0 0 24 24">
-            <path d="M5 9a7 7 0 0 1 11.8-3L19 8" />
-            <path d="M19 4v4h-4M19 15a7 7 0 0 1-11.8 3L5 16" />
-            <path d="M5 20v-4h4" />
-          </svg>
-          <svg v-else-if="section.id === 'ledger'" viewBox="0 0 24 24">
-            <path d="M4 5h16M4 10h16M4 15h10M4 20h7" />
-            <path d="M18 14l2 2-2 2" />
-          </svg>
-          <svg v-else viewBox="0 0 24 24">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </span>
-        <span class="rail-text">
-          <span class="rail-label">{{ section.label }}</span>
-          <span class="rail-en">{{ section.en }}</span>
-        </span>
-      </button>
+        <div class="global-links">
+          <button
+            v-for="section in sections"
+            :key="section.id"
+            type="button"
+            :aria-current="activeSection === section.id ? 'true' : undefined"
+            @click="go(section.id)"
+          >
+            {{ section.label }}
+          </button>
+        </div>
+
+        <div class="global-actions">
+          <span class="global-status" :class="{ 'is-online': connected }">
+            <i aria-hidden="true"></i>
+            {{ connected ? '已连接' : '未连接' }}
+          </span>
+
+          <button
+            class="global-icon"
+            type="button"
+            aria-label="搜索区块账本"
+            title="区块账本"
+            @click="go('ledger')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6" />
+              <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            class="global-icon"
+            type="button"
+            aria-label="打开节点网络"
+            title="节点网络"
+            @click="go('nodes')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="6" cy="7" r="2.4" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="18" cy="7" r="2.4" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="12" cy="17" r="2.4" stroke="currentColor" stroke-width="1.5" />
+              <path
+                d="M8.3 8.1 10.6 15M15.7 8.1 13.4 15M8.4 7h7.2"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            class="global-menu-button"
+            type="button"
+            aria-label="打开菜单"
+            :aria-expanded="menuOpen"
+            @click="openMenu"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
     </nav>
 
-    <div class="rail-foot">
-      <div class="foot-live-block">
-        <span class="rail-foot-line" aria-hidden="true"></span>
-        <span class="rail-live">
-          <i :class="{ 'is-on': connected }" aria-hidden="true"></i>
-          实时
-        </span>
-      </div>
-      <div class="foot-vertical">
-        <span class="rail-build">
-          <span
-            v-for="(char, index) in buildChars"
-            :key="`build-${index}`"
-            class="foot-char"
-            :style="{ '--char-index': index }"
-          >{{ char === ' ' ? '\u00a0' : char }}</span>
-        </span>
-      </div>
-      <div class="foot-horizontal" aria-hidden="true">
-        <span>构建 01</span>
-      </div>
-    </div>
-  </aside>
+    <div class="store-nav">
+      <div class="store-inner">
+        <button class="store-title" type="button" @click="go('overview')">
+          链上观测台
+        </button>
 
-  <header class="mobile-bar">
-    <button class="mobile-logo" type="button" aria-label="回到顶部" @click="go('overview')">
-      <span class="logo-square" aria-hidden="true"></span>
-      <span>黑曜</span>
-    </button>
+        <nav class="store-links" aria-label="观测台导航">
+          <button
+            v-for="section in sections"
+            :key="section.id"
+            type="button"
+            :class="{ 'is-active': activeSection === section.id }"
+            :aria-current="activeSection === section.id ? 'page' : undefined"
+            @click="chooseStore(section.id)"
+          >
+            {{ section.label }}
+          </button>
+        </nav>
 
-    <div class="mobile-actions">
-      <span class="mobile-p2p">P2P / {{ currentP2p }}</span>
-      <button class="mobile-ledger" type="button" @click="go('ledger')">区块账本</button>
-      <button
-        ref="menuButtonRef"
-        class="mobile-menu-button"
-        type="button"
-        aria-label="打开章节菜单"
-        :aria-expanded="menuOpen"
-        @click="openMenu"
-      >
-        <span></span><span></span><span></span>
-      </button>
+        <button class="store-help" type="button" @click="go('sync')">
+          需要帮助？<span>查看连接指南</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <dialog ref="menuRef" class="mobile-dialog" aria-label="章节菜单" @close="onDialogClose">
-    <div class="mobile-dialog-head">
-      <span class="mobile-dialog-brand">黑曜 / 链上控制台</span>
-      <button type="button" class="mobile-close" aria-label="关闭菜单" @click="closeMenu">×</button>
+  <dialog ref="menuRef" class="mobile-menu" aria-label="站点菜单" @close="onDialogClose">
+    <div class="mobile-menu-top">
+      <span class="mobile-brand">链上观测台</span>
+      <button class="mobile-close" type="button" aria-label="关闭菜单" @click="closeMenu">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="m6 6 12 12M18 6 6 18"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
     </div>
 
-    <nav class="mobile-dialog-nav">
+    <nav class="mobile-links" aria-label="移动端站点导航">
       <button
         v-for="section in sections"
         :key="section.id"
         type="button"
-        class="mobile-dialog-item"
         :class="{ 'is-active': activeSection === section.id }"
         @click="choose(section.id)"
       >
-        <span class="mobile-dialog-index">{{ section.index }}</span>
-        <span class="mobile-dialog-label">{{ section.label }}</span>
-        <span class="mobile-dialog-en">{{ section.en }}</span>
-        <span class="mobile-dialog-arrow" aria-hidden="true">↗</span>
+        <span>{{ section.label }}</span>
+        <span class="mobile-index">{{ section.index }}</span>
       </button>
     </nav>
 
-    <div class="mobile-dialog-foot">
-      <span>当前节点 / P2P {{ currentP2p }}</span>
-      <span :class="{ 'is-on': connected }">{{ connected ? '已连接' : '未连接' }}</span>
+    <div class="mobile-foot">
+      <span class="mobile-status" :class="{ 'is-online': connected }">
+        <i aria-hidden="true"></i>
+        {{ connected ? '节点已连接' : '节点未连接' }}
+      </span>
+      <span>P2P / {{ currentP2p }}</span>
     </div>
   </dialog>
 </template>
 
 <style scoped>
-.site-rail {
-  position: fixed;
-  inset: 3px auto 0 0;
-  z-index: 55;
-  display: flex;
-  flex-direction: column;
-  width: 64px;
-  overflow: hidden;
-  color: var(--text);
-  background: var(--panel);
-  border-right: 1px solid var(--line-bright);
-  box-shadow: 0 0 0 rgba(23, 25, 20, 0);
-  transition:
-    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s ease;
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
-.site-rail:hover {
-  width: 248px;
-  box-shadow: 14px 0 32px rgba(23, 25, 20, 0.14);
+/* ---------- global nav ---------- */
+
+.global-nav {
+  color: #f5f5f7;
+  background: rgba(22, 22, 23, 0.8);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
-.rail-logo {
+.global-inner {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 0 12px;
-  color: var(--text);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
+  gap: 28px;
+  width: min(1120px, calc(100% - 40px));
+  height: 44px;
+  margin-inline: auto;
 }
 
-.logo-square {
-  position: relative;
-  display: block;
-  width: 30px;
-  height: 30px;
-  background: var(--panel);
-  border: 1px solid var(--line-bright);
-}
-
-.logo-square::before,
-.logo-square::after {
-  position: absolute;
-  content: "";
-}
-
-.logo-square::before {
-  inset: 5px;
-  border: 1px solid var(--line-bright);
-}
-
-.logo-square::after {
-  top: 50%;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--line-bright);
-  transform: rotate(-45deg);
-}
-
-.rail-nav {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: stretch;
-  padding-top: 8px;
-}
-
-.rail-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-height: 64px;
-  padding: 7px 0 6px;
-  overflow: hidden;
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  transition: color 0.18s ease, background 0.18s ease;
-}
-
-.rail-item::before {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 0;
-  background: var(--accent);
-  content: "";
-  transition: width 0.18s ease;
-}
-
-.rail-item:hover {
-  color: var(--text);
-  background: var(--panel-soft);
-}
-
-.rail-item.is-active {
-  color: var(--accent);
-  background: var(--line-bright);
-}
-
-.rail-item.is-active::before {
-  width: 3px;
-}
-
-.rail-index {
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  font-family: var(--font-mono);
-  font-size: 7px;
-  letter-spacing: 0.04em;
-  opacity: 0.65;
-}
-
-.rail-icon {
+.global-logo {
   display: grid;
   flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #f5f5f7;
+  opacity: 0.82;
+  transition: opacity 0.2s var(--ease);
+}
+
+.global-logo:hover {
+  opacity: 1;
+}
+
+.global-logo svg {
   width: 20px;
   height: 20px;
-  margin-top: 7px;
-  margin-left: 22px;
-  place-items: center;
 }
 
-.rail-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-
-.rail-icon svg path:first-child:not(:only-child) {
-  fill: none;
-}
-
-.rail-text {
-  position: absolute;
-  top: 50%;
-  left: 54px;
+.global-links {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 170px;
-  pointer-events: none;
-  text-align: left;
-  opacity: 0;
-  transform: translate(-7px, -50%);
-  transition:
-    opacity 0.18s ease 0.06s,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.site-rail:hover .rail-text {
-  opacity: 1;
-  transform: translate(0, -50%);
-}
-
-.rail-label {
-  max-width: none;
-  font-family: var(--font-cn-text);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.rail-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  white-space: nowrap;
-  transition: color 0.18s ease;
-}
-
-.rail-item:hover .rail-en,
-.rail-item:focus-visible .rail-en {
-  color: var(--muted);
-}
-
-.rail-item.is-active .rail-en {
-  color: var(--accent);
-}
-
-.rail-foot {
-  position: relative;
-  flex: 0 0 150px;
-  width: 100%;
-  height: 150px;
-  overflow: hidden;
-  border-top: 1px solid var(--line);
-  font-family: var(--font-cn-text);
-  font-size: 9px;
-  letter-spacing: 0.04em;
-}
-
-.foot-live-block {
-  position: absolute;
-  top: 9px;
-  left: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  transform: translateY(0);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.site-rail:hover .foot-live-block {
-  transform: translateY(92px);
-}
-
-.rail-foot-line {
-  width: 20px;
-  height: 2px;
-  background: var(--accent);
-}
-
-.rail-live {
-  display: flex;
+  flex: 1;
   align-items: center;
-  gap: 5px;
-  color: var(--text);
-  font-family: var(--font-cn-text);
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
+  justify-content: center;
+  gap: 30px;
 }
 
-.rail-live i {
-  width: 5px;
-  height: 5px;
-  background: var(--muted);
+.global-links button {
+  color: #f5f5f7;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  opacity: 0.82;
+  transition: opacity 0.2s var(--ease);
+}
+
+.global-links button:hover,
+.global-links button[aria-current='true'] {
+  opacity: 1;
+}
+
+.global-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+}
+
+.global-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f5f5f7;
+  font-size: 11px;
+  opacity: 0.62;
+}
+
+.global-status i {
+  width: 6px;
+  height: 6px;
+  background: #86868b;
   border-radius: 50%;
 }
 
-.rail-live i.is-on {
-  background: var(--cyan);
-  box-shadow: 0 0 8px rgba(43, 125, 118, 0.6);
+.global-status.is-online i {
+  background: #30d158;
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.14);
 }
 
-.foot-vertical {
-  position: absolute;
-  top: 42px;
-  left: 18px;
-  display: flex;
+.global-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #f5f5f7;
+  opacity: 0.82;
+  transition: opacity 0.2s var(--ease);
+}
+
+.global-icon:hover {
+  opacity: 1;
+}
+
+.global-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.global-menu-button {
+  display: none;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-  transform: translateY(0);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  justify-content: center;
+  gap: 5px;
+  width: 24px;
+  height: 24px;
+  color: #f5f5f7;
 }
 
-.site-rail:hover .foot-vertical {
-  transform: translateY(92px);
+.global-menu-button span {
+  width: 17px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
 }
 
-.foot-char {
-  display: inline-block;
-  transition:
-    opacity 0.1s ease,
-    transform 0.16s ease;
+/* ---------- store nav ---------- */
+
+.store-nav {
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
-.site-rail:hover .foot-vertical .foot-char {
-  opacity: 0;
-  transform: translateY(4px);
-  transition-delay: calc(var(--char-index) * 14ms);
-}
-
-.rail-p2p {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 7px;
-  writing-mode: vertical-rl;
-}
-
-.rail-build {
-  color: var(--muted-deep);
-  font-family: var(--font-cn-text);
-  font-size: 7.5px;
-  writing-mode: vertical-rl;
-}
-
-.foot-horizontal {
-  position: absolute;
-  top: 104px;
-  left: 58px;
+.store-inner {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 8.5px;
-  white-space: nowrap;
-  opacity: 0;
-  clip-path: inset(0 100% 0 0);
-  transform: translateX(-8px);
-  transition:
-    opacity 0.16s ease,
-    clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+  gap: 30px;
+  width: min(1120px, calc(100% - 40px));
+  height: 52px;
+  margin-inline: auto;
 }
 
-.site-rail:hover .foot-horizontal {
-  opacity: 1;
-  clip-path: inset(0 0 0 0);
-  transform: translateX(0);
+.store-title {
+  flex: none;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
-.foot-horizontal span:last-child {
-  color: var(--muted-deep);
+.store-links {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 26px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.mobile-bar {
+.store-links::-webkit-scrollbar {
   display: none;
 }
 
-.mobile-dialog {
+.store-links button {
+  flex: none;
+  padding: 19px 0 18px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s var(--ease);
+}
+
+.store-links button:hover {
+  color: var(--ink);
+}
+
+.store-links button.is-active {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.store-help {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  color: var(--blue);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.store-help:hover {
+  text-decoration: underline;
+}
+
+/* ---------- mobile menu ---------- */
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  max-width: none;
   height: 100%;
+  max-width: none;
   max-height: none;
-  margin: 0;
   padding: 0;
-  color: var(--text);
-  background: var(--panel);
+  margin: 0;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.98);
   border: 0;
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
 }
 
-.mobile-dialog::backdrop {
-  background: rgba(18, 19, 15, 0.72);
+.mobile-menu::backdrop {
+  background: rgba(0, 0, 0, 0.2);
 }
 
-.mobile-dialog-head {
+.mobile-menu-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 58px;
-  padding: 0 20px;
-  color: var(--accent);
-  background: var(--line-bright);
-  border-bottom: 3px solid var(--accent);
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line-soft);
 }
 
-.mobile-dialog-brand {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+.mobile-brand {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .mobile-close {
-  width: 38px;
-  height: 38px;
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid rgba(242, 239, 0, 0.4);
-  font-size: 25px;
-  line-height: 1;
-  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ink-3);
+  border-radius: 50%;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.mobile-dialog-nav {
+.mobile-close:hover {
+  color: var(--ink);
+  background: var(--bg-gray);
+}
+
+.mobile-close:focus-visible {
+  outline: 2px solid var(--blue-strong);
+  outline-offset: 3px;
+}
+
+.mobile-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-links {
   display: flex;
   flex-direction: column;
-  padding: 12px 20px;
+  padding: 8px 24px;
 }
 
-.mobile-dialog-item {
-  display: grid;
-  grid-template-columns: 38px 1fr auto 22px;
-  gap: 8px;
+.mobile-links button {
+  display: flex;
   align-items: center;
-  padding: 17px 0;
-  color: var(--text);
-  text-align: left;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
+  justify-content: space-between;
+  padding: 18px 2px;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--line-soft);
 }
 
-.mobile-dialog-item.is-active {
-  color: var(--line-bright);
+.mobile-links button.is-active {
+  color: var(--blue);
 }
 
-.mobile-dialog-item.is-active .mobile-dialog-index {
-  color: var(--line-bright);
-  background: var(--accent);
+.mobile-index {
+  color: var(--ink-4);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
-.mobile-dialog-index {
+.mobile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  color: var(--ink-3);
+  font-size: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.mobile-status {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 24px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  background: var(--panel-soft);
+  gap: 7px;
 }
 
-.mobile-dialog-label {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+.mobile-status i {
+  width: 7px;
+  height: 7px;
+  background: var(--ink-4);
+  border-radius: 50%;
 }
 
-.mobile-dialog-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+.mobile-status.is-online i {
+  background: var(--green);
 }
 
-.mobile-dialog-arrow {
-  font-size: 17px;
+/* ---------- responsive ---------- */
+
+@media (max-width: 1000px) {
+  .global-links {
+    gap: 22px;
+  }
+
+  .store-inner {
+    gap: 24px;
+  }
+
+  .store-links {
+    gap: 20px;
+  }
 }
 
-.mobile-dialog-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 12px 20px;
-  padding-top: 12px;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 10px;
-}
-
-.mobile-dialog-foot .is-on {
-  color: var(--cyan);
-}
-
-@media (max-width: 1179px) {
-  .site-rail {
+@media (max-width: 860px) {
+  .global-links {
     display: none;
   }
 
-  .mobile-bar {
-    position: sticky;
-    top: 0;
-    z-index: 55;
+  .global-menu-button {
     display: flex;
-    align-items: center;
+  }
+
+  .global-inner {
     justify-content: space-between;
-    height: 52px;
-    padding: 0 12px 0 16px;
-    background: rgba(247, 244, 234, 0.97);
-    border-bottom: 1px solid var(--line-bright);
   }
 
-  .mobile-logo {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0;
-    color: var(--text);
-    background: transparent;
-    border: 0;
-    font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    cursor: pointer;
+  .global-actions {
+    gap: 16px;
+    margin-left: auto;
   }
 
-  .mobile-logo .logo-square {
-    width: 26px;
-    height: 26px;
+  .store-inner {
+    gap: 18px;
   }
 
-  .mobile-actions {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .mobile-p2p {
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.04em;
-  }
-
-  .mobile-ledger {
-    height: 30px;
-    padding: 0 10px;
-    color: var(--accent);
-    background: var(--line-bright);
-    border: 1px solid var(--line-bright);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .mobile-menu-button {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    width: 34px;
-    height: 30px;
-    padding: 0 5px;
-    background: transparent;
-    border: 1px solid var(--line-bright);
-    cursor: pointer;
-  }
-
-  .mobile-menu-button span {
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: var(--line-bright);
+  .store-help span {
+    display: none;
   }
 }
 
-@media (max-width: 520px) {
-  .mobile-p2p {
+@media (max-width: 640px) {
+  .global-icon {
     display: none;
   }
 
-  .mobile-bar {
+  .store-help {
+    display: none;
+  }
+
+  .store-title {
+    font-size: 19px;
+  }
+
+  .store-inner {
     height: 48px;
   }
 
-  .mobile-dialog-label {
-    font-size: 19px;
+  .store-links button {
+    padding: 16px 0 15px;
+  }
+
+  .mobile-links button {
+    font-size: 24px;
   }
 }
 </style>
